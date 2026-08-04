@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Everything Poker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#16324F;
+    --navy-deep:#0E2138;
+    --red:#D33631;
+    --red-deep:#A82A26;
+    --cream:#F7F5F0;
+    --paper:#FFFFFF;
+    --gold:#C9A227;
+    --felt:#2F5D4E;
+    --ink:#1C2B36;
+    --ink-soft:#5B6B76;
+    --line:#E4DFD3;
+    --radius:14px;
+    --shadow: 0 1px 2px rgba(20,20,10,0.04), 0 8px 24px -12px rgba(20,20,10,0.18);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Barlow Condensed',sans-serif;
+    text-transform:uppercase;
+    letter-spacing:0.02em;
+    font-weight:700;
+    margin:0;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+  button{font-family:inherit;cursor:pointer;}
+
+  header.app-header{
+    position:sticky; top:0; z-index:40;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner{
+    max-width:1080px; margin:0 auto;
+    padding:16px 24px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:16px;
+  }
+  .logo-wrap{display:flex; align-items:center; gap:14px;}
+  .logo-wrap img{height:38px; width:auto; display:block;}
+  .header-tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+    border-left:2px solid var(--line);
+    padding-left:14px;
+    line-height:1.4;
+    display:none;
+  }
+  @media(min-width:640px){ .header-tag{display:block;} }
+  .header-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:right;
+  }
+
+  main{max-width:1080px; margin:0 auto; padding:0 24px 40px;}
+
+  section.block{margin-top:52px;}
+  .block-head{
+    display:flex; align-items:flex-end; justify-content:space-between;
+    gap:12px; margin-bottom:18px; flex-wrap:wrap;
+  }
+  .block-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color:var(--red); margin-bottom:6px; display:block;
+  }
+  .block-title{font-size:30px; color:var(--navy); line-height:1;}
+  .block-sub{font-size:13.5px; color:var(--ink-soft); margin-top:6px; font-family:'Inter';text-transform:none;letter-spacing:0;font-weight:400;}
+
+  .refresh-btn{
+    background:var(--navy); color:#fff; border:none;
+    padding:9px 16px; border-radius:100px;
+    font-size:12.5px; font-weight:600;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:background .15s ease, transform .1s ease;
+    white-space:nowrap;
+  }
+  .refresh-btn:hover{background:var(--navy-deep);}
+  .refresh-btn:active{transform:scale(0.97);}
+  .refresh-btn:disabled{opacity:0.55; cursor:default;}
+  .refresh-btn .spin{
+    width:12px;height:12px;border-radius:50%;
+    border:2px solid rgba(255,255,255,0.35); border-top-color:#fff;
+    animation:spin .7s linear infinite; display:none;
+  }
+  .refresh-btn.loading .spin{display:inline-block;}
+  .refresh-btn.loading .label{display:none;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .updated-line{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft);
+    margin-top:8px;
+  }
+
+  /* ---------- HORIZONTAL SCROLLER (shared: news + calendar) ---------- */
+  .scroller{
+    display:flex; gap:16px; overflow-x:auto; padding:4px 4px 14px;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+  }
+  .scroller::-webkit-scrollbar{height:6px;}
+  .scroller::-webkit-scrollbar-thumb{background:var(--line); border-radius:10px;}
+
+  .news-card{
+    scroll-snap-align:start;
+    flex:0 0 268px;
+    background:var(--paper);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    border:1px solid var(--line);
+    display:flex; flex-direction:column;
+    position:relative;
+  }
+  .news-thumb{
+    height:140px; width:100%;
+    display:flex; align-items:center; justify-content:center;
+    position:relative; overflow:hidden; background:#EEE;
+  }
+  .news-thumb img{width:100%; height:100%; object-fit:cover; display:block;}
+  .news-thumb .suit{font-size:52px; opacity:0.9; filter:drop-shadow(0 4px 10px rgba(0,0,0,0.15));}
+  .news-thumb::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.22) 100%);
+  }
+  .news-body{padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1;}
+  .news-source{
+    font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--red); font-weight:600;
+  }
+  .news-title{font-size:15px; font-weight:600; line-height:1.32; font-family:'Inter'; color:var(--ink);}
+  .news-summary{font-size:12.5px; color:var(--ink-soft); line-height:1.5; flex:1;}
+  .news-link{
+    font-size:11.5px; font-weight:600; color:var(--navy);
+    text-decoration:none; margin-top:2px;
+    display:inline-flex; align-items:center; gap:4px;
+  }
+  .empty-state{
+    border:1px dashed var(--line); border-radius:var(--radius);
+    padding:32px 20px; text-align:center; color:var(--ink-soft); font-size:13px;
+    background:rgba(255,255,255,0.5);
+  }
+
+  /* ---------- CALENDAR ---------- */
+  .cal-tabs{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;}
+  .cal-tab{
+    background:var(--paper); border:1px solid var(--line); color:var(--ink-soft);
+    padding:7px 14px; border-radius:100px; font-size:12px; font-weight:600;
+  }
+  .cal-tab.active{background:var(--navy); border-color:var(--navy); color:#fff;}
+
+  .cal-group-title{
+    font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:0.08em;
+    text-transform:uppercase; font-weight:600; margin:22px 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .cal-group-title .dot{width:7px; height:7px; border-radius:50%;}
+  .cal-group-title.live{color:var(--red);}
+  .cal-group-title.live .dot{background:var(--red); animation:pulse 1.4s infinite;}
+  .cal-group-title.next{color:var(--navy);}
+  .cal-group-title.next .dot{background:var(--gold);}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  .cal-card{
+    scroll-snap-align:start;
+    flex:0 0 240px;
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow);
+    display:flex; flex-direction:column; gap:8px; text-align:left;
+    position:relative;
+  }
+  .card-badge{
+    position:absolute; top:10px; right:10px; z-index:5;
+    font-family:'IBM Plex Mono',monospace; font-size:9px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:3px 8px; border-radius:100px; font-weight:700;
+  }
+  .card-badge.new{background:var(--red); color:#fff;}
+  .card-badge.unread{background:var(--navy); color:#fff; opacity:0.85;}
+  .cal-card.live{border-color:var(--red);}
+  .cal-status{
+    font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.08em; text-transform:uppercase;
+    padding:3px 8px; border-radius:100px; width:fit-content; font-weight:700;
+  }
+  .cal-status.live{background:var(--red); color:#fff;}
+  .cal-status.next{background:#EEF2F5; color:var(--navy);}
+  .cal-card-name{font-size:16.5px; font-weight:700; color:var(--navy); line-height:1.2; font-family:'Barlow Condensed'; text-transform:uppercase;}
+  .cal-card-date{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ink);}
+  .cal-card-loc{font-size:12px; color:var(--ink-soft);}
+  .cal-card-tag{
+    font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.06em; text-transform:uppercase;
+    padding:3px 8px; border-radius:100px; background:var(--felt); color:#fff; width:fit-content; font-weight:600;
+  }
+
+  /* event detail */
+  .event-detail{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow);
+  }
+  .event-detail-head{display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:6px;}
+  .event-detail h3{font-size:26px; color:var(--navy);}
+  .event-sub{font-size:13px; color:var(--ink-soft); margin-top:4px;}
+  .event-tabs{display:flex; gap:6px; margin:18px 0 14px;}
+  .event-tab{background:var(--cream); border:1px solid var(--line); padding:7px 14px; border-radius:100px; font-size:12px; font-weight:600; color:var(--ink-soft);}
+  .event-tab.active{background:var(--navy); border-color:var(--navy); color:#fff;}
+  .grade-row{display:flex; justify-content:space-between; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:13.5px;}
+  .grade-row:last-child{border-bottom:none;}
+  .grade-name{font-weight:600;}
+  .grade-meta{color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; font-size:11.5px; text-align:right;}
+
+  /* ---------- LEARNING FLASHCARDS ---------- */
+  .deck-progress-wrap{display:flex; align-items:center; gap:12px; margin-bottom:22px;}
+  .deck-progress-bar{flex:1; height:6px; background:var(--line); border-radius:4px; overflow:hidden;}
+  .deck-progress-fill{height:100%; background:var(--gold); transition:width .25s ease;}
+  .deck-progress-count{font-family:'IBM Plex Mono',monospace; font-size:11.5px; color:var(--ink-soft); white-space:nowrap;}
+
+  .flashcard{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:32px 36px 34px; box-shadow:var(--shadow);
+    max-width:760px; margin:0 auto;
+    position:relative;
+  }
+  .flashcard-head{display:flex; align-items:center; gap:10px; margin-bottom:20px;}
+  .flashcard-icon{width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;}
+  .flashcard-tag{font-family:'IBM Plex Mono',monospace; font-size:10.5px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);}
+  .flashcard-title{font-size:26px; color:var(--navy); margin-top:2px;}
+
+  .layer{margin-bottom:18px;}
+  .layer-label{
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; margin-bottom:6px; font-weight:600;
+  }
+  .layer.concept .layer-label{color:var(--navy);}
+  .layer.example .layer-label{color:var(--red);}
+  .layer.why .layer-label{color:var(--felt);}
+  .layer p{margin:0; font-size:15px; line-height:1.6; color:var(--ink);}
+  .layer.example{background:#FBF7EE; border-left:3px solid var(--gold); padding:12px 16px; border-radius:0 8px 8px 0;}
+  .layer.why{background:#F0F6F3; border-left:3px solid var(--felt); padding:12px 16px; border-radius:0 8px 8px 0;}
+
+  .read-btn{
+    margin-top:6px; width:100%; background:var(--navy); color:#fff; border:none;
+    padding:14px 18px; border-radius:12px; font-size:14.5px; font-weight:700;
+    font-family:'Barlow Condensed'; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .read-btn:hover{background:var(--navy-deep);}
+
+  .quiz-box{margin-top:8px;}
+  .quiz-q{font-size:15px; font-weight:600; margin-bottom:14px;}
+  .quiz-opt{display:block; width:100%; text-align:left; background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:11px 14px; margin-bottom:8px; font-size:13.5px;}
+  .quiz-opt:hover{border-color:var(--navy);}
+  .quiz-opt.correct{background:#EAF4EE; border-color:var(--felt); color:#1E4433; font-weight:600;}
+  .quiz-opt.wrong{background:#FBEBEA; border-color:var(--red); color:#7A2320; font-weight:600;}
+  .quiz-feedback{font-size:13px; margin:10px 0 18px; color:var(--ink-soft);}
+  .next-btn{
+    width:100%; background:var(--gold); color:#3a2f08; border:none;
+    padding:14px 18px; border-radius:12px; font-size:14.5px; font-weight:700;
+    font-family:'Barlow Condensed'; text-transform:uppercase; letter-spacing:0.03em;
+  }
+  .next-btn:hover{filter:brightness(0.95);}
+
+  .deck-done{text-align:center; padding:50px 20px;}
+  .deck-done h3{font-size:28px; color:var(--navy); margin-bottom:10px;}
+  .deck-done p{color:var(--ink-soft); font-size:14px; margin-bottom:20px;}
+
+  .panel-back{display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600; color:var(--navy); background:none; border:none; padding:0; margin-bottom:16px;}
+
+  footer{text-align:center; padding:20px 24px 30px; color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.04em;}
+
+  @media(max-width:600px){
+    .block-title{font-size:24px;}
+    .event-detail{padding:20px 18px 24px;}
+    .flashcard{padding:22px 20px 26px;}
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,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" alt="Everything Poker" />
+      <span class="header-tag">SEU HUB<br>PESSOAL DE POKER</span>
+    </div>
+    <div class="header-meta" id="clock"></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- NEWS -->
+  <section class="block" id="news-section">
+    <div class="block-head">
+      <div>
+        <span class="block-eyebrow">Ao vivo</span>
+        <h2 class="block-title">Notícias</h2>
+        <p class="block-sub">Busca sob demanda nas principais fontes do setor.</p>
+      </div>
+      <button class="refresh-btn" id="news-refresh">
+        <span class="spin"></span><span class="label">Atualizar notícias</span>
+      </button>
+    </div>
+    <div id="news-container"></div>
+    <div class="updated-line" id="news-updated"></div>
+  </section>
+
+  <!-- CALENDAR -->
+  <section class="block" id="cal-section">
+    <div class="block-head">
+      <div>
+        <span class="block-eyebrow">Radar</span>
+        <h2 class="block-title">Calendário de Torneios</h2>
+        <p class="block-sub">Ao vivo e online — finalizados, acontecendo agora e o que vem por aí. Clique num evento pra ver os detalhes.</p>
+      </div>
+      <button class="refresh-btn" id="cal-refresh">
+        <span class="spin"></span><span class="label">Atualizar calendário</span>
+      </button>
+    </div>
+    <div id="cal-container"></div>
+    <div class="updated-line" id="cal-updated"></div>
+  </section>
+
+  <!-- LEARNING -->
+  <section class="block" id="learn-section">
+    <div class="block-head">
+      <div>
+        <span class="block-eyebrow">Estudo</span>
+        <h2 class="block-title">Fundamentos & Conhecimento</h2>
+        <p class="block-sub">Flashcards — leia o conceito, marque como lido, responda o quiz, siga pro próximo.</p>
+      </div>
+    </div>
+    <div id="learn-container"></div>
+  </section>
+
+</main>
+
+<footer>EVERYTHING POKER — USO PESSOAL</footer>
+
+<script>
+/* ============ CLOCK ============ */
+function updateClock(){
+  const d = new Date();
+  document.getElementById('clock').textContent = d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'}).toUpperCase();
+}
+updateClock();
+
+/* ============ STORAGE HELPERS ============ */
+async function storeGet(key){
+  try{ const r = await window.storage.get(key,false); return r ? JSON.parse(r.value) : null; }
+  catch(e){ return null; }
+}
+async function storeSet(key,value){
+  try{ await window.storage.set(key, JSON.stringify(value), false); }catch(e){}
+}
+
+/* ============ CLAUDE API CALL ============ */
+async function askClaude(prompt){
+  const res = await fetch("https://api.anthropic.com/v1/messages",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      model:"claude-sonnet-4-6",
+      max_tokens:2000,
+      tools:[{type:"web_search_20250305", name:"web_search"}],
+      messages:[{role:"user", content: prompt}]
+    })
+  });
+  const data = await res.json();
+  const text = (data.content||[])
+    .filter(b=>b.type==="text")
+    .map(b=>b.text).join("\n");
+  return text;
+}
+function parseJsonLoose(text){
+  let t = text.trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+  const startArr = t.indexOf('['); const endArr = t.lastIndexOf(']');
+  const startObj = t.indexOf('{'); const endObj = t.lastIndexOf('}');
+  let start, end;
+  if(startArr!==-1 && (startObj===-1 || startArr<startObj)){ start=startArr; end=endArr; }
+  else { start=startObj; end=endObj; }
+  if(start!==-1 && end!==-1) t = t.slice(start,end+1);
+  try{ return JSON.parse(t); }catch(e){ return null; }
+}
+function escapeHtml(s){
+  return String(s==null?'':s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ============ NEWS ============ */
+const SUITS = ['♠','♥','♦','♣'];
+const THUMB_GRADIENTS = [
+  'linear-gradient(135deg,#16324F,#2F5D4E)',
+  'linear-gradient(135deg,#D33631,#A82A26)',
+  'linear-gradient(135deg,#16324F,#0E2138)',
+  'linear-gradient(135deg,#C9A227,#a5821c)',
+  'linear-gradient(135deg,#2F5D4E,#16324F)',
+];
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;} return Math.abs(h); }
+
+/* ============ SEEN / OPENED STATE (new · unread badges) ============ */
+let seenIds = [];
+let openedIds = [];
+async function loadInteractionState(){
+  const s = await storeGet('seen-ids'); if(s) seenIds = s;
+  const o = await storeGet('opened-ids'); if(o) openedIds = o;
+}
+function badgeState(id){
+  if(openedIds.includes(id)) return '';
+  if(seenIds.includes(id)) return 'unread';
+  return 'new';
+}
+function badgeHtml(id){
+  const st = badgeState(id);
+  if(!st) return '';
+  return `<span class="card-badge ${st}">${st==='new'?'Novo':'Não lido'}</span>`;
+}
+async function markSeen(ids){
+  let changed = false;
+  ids.forEach(id=>{ if(!seenIds.includes(id)){ seenIds.push(id); changed=true; } });
+  if(changed) await storeSet('seen-ids', seenIds);
+}
+async function markOpened(id){
+  if(!openedIds.includes(id)){
+    openedIds.push(id);
+    await storeSet('opened-ids', openedIds);
+  }
+}
+function newsId(it){ return hashStr('news-'+(it.title||'')+'-'+(it.source||'')); }
+function evId(ev){ return hashStr('ev-'+(ev.name||'')+'-'+(ev.start||'')); }
+
+function fallbackThumb(title){
+  const h = hashStr(title||'x');
+  const grad = THUMB_GRADIENTS[h % THUMB_GRADIENTS.length];
+  const suit = SUITS[h % SUITS.length];
+  return `<div class="news-thumb" style="background:${grad}"><span class="suit" style="color:rgba(255,255,255,0.9)">${suit}</span></div>`;
+}
+
+function renderNews(items){
+  const el = document.getElementById('news-container');
+  if(!items || !items.length){
+    el.innerHTML = `<div class="empty-state">Nenhuma notícia carregada ainda. Clique em "Atualizar notícias" para buscar as mais recentes.</div>`;
+    return;
+  }
+  el.innerHTML = `<div class="scroller">${items.map(it=>{
+    const id = newsId(it);
+    return `<div class="news-card" data-newsid="${id}">
+      ${badgeHtml(id)}
+      <div class="news-thumb-wrap">${it.image ? `<div class="news-thumb"><img src="${escapeHtml(it.image)}" loading="lazy"></div>` : fallbackThumb(it.title)}</div>
+      <div class="news-body">
+        <span class="news-source">${escapeHtml(it.source||'Fonte')} · ${escapeHtml(it.date||'')}</span>
+        <div class="news-title">${escapeHtml(it.title||'')}</div>
+        <div class="news-summary">${escapeHtml(it.summary||'')}</div>
+        ${it.url ? `<a class="news-link" href="${it.url}" target="_blank" rel="noopener">Ler matéria completa →</a>` : ''}
+      </div>
+    </div>`;
+  }).join('')}</div>`;
+  // wire up broken-image fallback properly (can't recurse via inline onerror safely)
+  el.querySelectorAll('.news-thumb img').forEach(img=>{
+    img.addEventListener('error', function(){
+      const card = this.closest('.news-thumb');
+      const title = card.closest('.news-card').querySelector('.news-title').textContent;
+      card.outerHTML = fallbackThumb(title);
+    }, {once:true});
+  });
+  // mark opened on any interaction with the card
+  el.querySelectorAll('.news-card').forEach(card=>{
+    card.addEventListener('click', ()=>{
+      const id = Number(card.dataset.newsid);
+      if(badgeState(id)){
+        markOpened(id);
+        const b = card.querySelector('.card-badge');
+        if(b) b.remove();
+      }
+    });
+  });
+  markSeen(items.map(newsId));
+}
+
+async function refreshNews(){
+  const btn = document.getElementById('news-refresh');
+  btn.classList.add('loading'); btn.disabled = true;
+  try{
+    const prompt = `Busque as 6 notícias mais relevantes e recentes sobre poker (torneios, resultados, negócios do setor, WPF, WSOP, BSOP, circuito ao vivo e online) em fontes reconhecidas como PokerNews, Poker.org, CardPlayer e sites oficiais de federações/circuitos. Para cada notícia, tente identificar a URL direta de uma imagem/foto real associada à matéria (geralmente a imagem de capa do artigo, terminando em .jpg/.jpeg/.png/.webp) — só inclua o campo "image" se tiver bastante confiança de que é uma URL de imagem válida e pública; caso contrário, omita o campo. Responda APENAS com um JSON array (sem texto antes ou depois, sem markdown) no formato:
+[{"title":"...", "source":"...", "date":"DD/MM", "summary":"resumo de 1-2 frases em português", "url":"...", "image":"..."}]`;
+    const text = await askClaude(prompt);
+    const items = parseJsonLoose(text);
+    if(items){
+      renderNews(items);
+      const stamp = new Date().toISOString();
+      await storeSet('news-cache', {items, stamp});
+      document.getElementById('news-updated').textContent = 'Atualizado agora · ' + new Date().toLocaleTimeString('pt-BR');
+    }
+  }catch(e){
+    console.error(e);
+  }finally{
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+document.getElementById('news-refresh').addEventListener('click', refreshNews);
+
+/* ============ CALENDAR ============ */
+let calData = [];
+let calView = {mode:'list', eventKey:null};
+
+function parseDate(s){
+  if(!s) return null;
+  const d = new Date(s);
+  return isNaN(d) ? null : d;
+}
+function fmtDate(s){
+  const d = parseDate(s);
+  if(!d) return s || '';
+  return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+}
+function eventStatus(ev){
+  const now = new Date();
+  const start = parseDate(ev.start);
+  const end = parseDate(ev.end) || start;
+  if(start && end && now >= start && now <= new Date(end.getTime()+24*3600*1000)) return 'live';
+  if(start && now < start) return 'next';
+  return 'past';
+}
+const STATUS_LABEL = {live:'● Acontecendo', next:'Em breve', past:'Finalizado'};
+
+function calCardHtml(ev, idx, status){
+  const id = evId(ev);
+  return `<div class="cal-card ${status}" data-idx="${idx}">
+      ${badgeHtml(id)}
+      <span class="cal-status ${status==='live'?'live':'next'}">${STATUS_LABEL[status]}</span>
+      <div class="cal-card-name">${escapeHtml(ev.name||'')}</div>
+      <div class="cal-card-date">${fmtDate(ev.start)}${ev.end? ' – '+fmtDate(ev.end):''}</div>
+      <div class="cal-card-loc">${escapeHtml(ev.location||'')}${ev.continent? ' · '+escapeHtml(ev.continent):''}</div>
+      <span class="cal-card-tag">${escapeHtml(ev.circuit||'')}</span>
+    </div>`;
+}
+
+function renderCalMain(){
+  const el = document.getElementById('cal-container');
+  if(calView.mode==='detail'){ renderEventDetail(); return; }
+  if(!calData.length){
+    el.innerHTML = `<div class="empty-state">Nenhum evento carregado ainda. Clique em "Atualizar calendário" para buscar os principais torneios.</div>`;
+    return;
+  }
+  const withStatus = calData.map((ev,i)=>({ev, idx:i, status:eventStatus(ev)}));
+  const finished = withStatus.filter(x=>x.status==='past').sort((a,b)=>(b.ev.end||b.ev.start||'').localeCompare(a.ev.end||a.ev.start||''));
+  const live = withStatus.filter(x=>x.status==='live');
+  const next = withStatus.filter(x=>x.status==='next').sort((a,b)=>(a.ev.start||'').localeCompare(b.ev.start||''));
+
+  let html = '';
+  html += `<div class="cal-group-title next" style="color:var(--ink-soft);"><span class="dot" style="background:var(--ink-soft);"></span>Recentemente finalizados</div>`;
+  html += finished.length ? `<div class="scroller">${finished.map(x=>calCardHtml(x.ev,x.idx,'past')).join('')}</div>` : `<div class="empty-state">Nenhum evento recém-finalizado nos dados carregados.</div>`;
+  html += `<div class="cal-group-title live"><span class="dot"></span>Acontecendo agora</div>`;
+  html += live.length ? `<div class="scroller">${live.map(x=>calCardHtml(x.ev,x.idx,'live')).join('')}</div>` : `<div class="empty-state">Nenhum evento principal em andamento agora.</div>`;
+  html += `<div class="cal-group-title next"><span class="dot"></span>Próximos eventos</div>`;
+  html += next.length ? `<div class="scroller">${next.map(x=>calCardHtml(x.ev,x.idx,'next')).join('')}</div>` : `<div class="empty-state">Nada agendado à frente nos dados carregados.</div>`;
+  el.innerHTML = html;
+
+  el.querySelectorAll('.cal-card').forEach(c=>{
+    c.addEventListener('click', ()=>{
+      const idx = Number(c.dataset.idx);
+      markOpened(evId(calData[idx]));
+      calView = {mode:'detail', eventKey: idx};
+      renderCalMain();
+    });
+  });
+  markSeen(withStatus.map(x=>evId(x.ev)));
+}
+
+async function renderEventDetail(){
+  const el = document.getElementById('cal-container');
+  const ev = calData[calView.eventKey];
+  if(!ev){ calView.mode='list'; renderCalMain(); return; }
+  const status = eventStatus(ev);
+  const isPast = status==='past';
+  el.innerHTML = `
+    <button class="panel-back" id="cal-back">← Calendário</button>
+    <div class="event-detail">
+      <div class="event-detail-head">
+        <div>
+          <h3>${escapeHtml(ev.name||'')}</h3>
+          <div class="event-sub">${escapeHtml(ev.location||'')} · ${fmtDate(ev.start)}${ev.end? ' – '+fmtDate(ev.end):''} · <span class="cal-card-tag" style="display:inline-block;">${escapeHtml(ev.circuit||'')}</span></div>
+        </div>
+        <span class="cal-status ${status==='live'?'live':'next'}">${STATUS_LABEL[status]}</span>
+      </div>
+      ${isPast ? `
+        <div class="cal-group-title next" style="margin-top:20px;">Destaques e vencedores</div>
+        <div id="event-tab-content"><div class="empty-state">Carregando…</div></div>
+      ` : `
+        <div class="event-tabs">
+          <button class="event-tab ${calView.eventTab==='news'?'':'active'}" data-tab="grade">Grade do evento</button>
+          <button class="event-tab ${calView.eventTab==='news'?'active':''}" data-tab="news">Notícias do evento</button>
+        </div>
+        <div id="event-tab-content"><div class="empty-state">Carregando…</div></div>
+      `}
+    </div>`;
+  document.getElementById('cal-back').addEventListener('click', ()=>{ calView={mode:'list',eventKey:null}; renderCalMain(); });
+  if(isPast){
+    loadEventHighlights(ev);
+    return;
+  }
+  el.querySelectorAll('.event-tab').forEach(b=>{
+    b.addEventListener('click', ()=>{ calView.eventTab = b.dataset.tab; renderEventDetail(); });
+  });
+  if(calView.eventTab==='news') loadEventNews(ev);
+  else loadEventGrade(ev);
+}
+
+async function loadEventGrade(ev){
+  const key = 'grade-cache-' + hashStr(ev.name+ev.start);
+  const box = document.getElementById('event-tab-content');
+  const cached = await storeGet(key);
+  if(cached){ renderGrade(cached); return; }
+  box.innerHTML = `<div class="empty-state">Buscando a grade oficial do evento…</div>`;
+  try{
+    const prompt = `Busque no site oficial do torneio "${ev.name}" (${ev.circuit||''}, ${ev.location||''}, em torno de ${ev.start}) a grade/cronograma principal de eventos dessa etapa (Main Event e os torneios satélite/lateral mais relevantes). Responda APENAS com um JSON array (sem texto antes ou depois, sem markdown) no formato:
+[{"name":"Main Event", "date":"DD/MM", "buyin":"R$ ou US$ ..."}]
+Traga no máximo 8 itens, priorizando os mais relevantes.`;
+    const text = await askClaude(prompt);
+    const items = parseJsonLoose(text);
+    if(items){ await storeSet(key, items); renderGrade(items); }
+    else box.innerHTML = `<div class="empty-state">Não consegui estruturar a grade agora. Tente novamente em instantes.</div>`;
+  }catch(e){
+    box.innerHTML = `<div class="empty-state">Erro ao buscar a grade do evento.</div>`;
+  }
+}
+function renderGrade(items){
+  const box = document.getElementById('event-tab-content');
+  if(!items || !items.length){ box.innerHTML = `<div class="empty-state">Grade não encontrada.</div>`; return; }
+  box.innerHTML = items.map(g=>`<div class="grade-row"><span class="grade-name">${escapeHtml(g.name||'')}</span><span class="grade-meta">${escapeHtml(g.date||'')}${g.buyin? ' · '+escapeHtml(g.buyin):''}</span></div>`).join('');
+}
+
+async function loadEventNews(ev){
+  const key = 'event-news-cache-' + hashStr(ev.name+ev.start);
+  const box = document.getElementById('event-tab-content');
+  const cached = await storeGet(key);
+  if(cached){ renderEventNews(cached); return; }
+  box.innerHTML = `<div class="empty-state">Buscando notícias sobre o evento…</div>`;
+  try{
+    const prompt = `Busque as principais notícias recentes sobre o torneio "${ev.name}" (${ev.circuit||''}, ${ev.location||''}). Responda APENAS com um JSON array (sem texto antes ou depois, sem markdown), no máximo 4 itens, no formato:
+[{"title":"...", "source":"...", "summary":"resumo de 1-2 frases em português", "url":"..."}]`;
+    const text = await askClaude(prompt);
+    const items = parseJsonLoose(text);
+    if(items){ await storeSet(key, items); renderEventNews(items); }
+    else box.innerHTML = `<div class="empty-state">Não encontrei notícias específicas desse evento ainda.</div>`;
+  }catch(e){
+    box.innerHTML = `<div class="empty-state">Erro ao buscar notícias do evento.</div>`;
+  }
+}
+function renderEventNews(items){
+  const box = document.getElementById('event-tab-content');
+  if(!items || !items.length){ box.innerHTML = `<div class="empty-state">Nenhuma notícia específica encontrada.</div>`; return; }
+  box.innerHTML = items.map(it=>`<div class="grade-row" style="display:block;">
+      <div class="news-source">${escapeHtml(it.source||'')}</div>
+      <div style="font-weight:600; font-size:14px; margin:4px 0;">${escapeHtml(it.title||'')}</div>
+      <div style="color:var(--ink-soft); font-size:12.5px;">${escapeHtml(it.summary||'')}</div>
+      ${it.url? `<a class="news-link" href="${it.url}" target="_blank" rel="noopener">Ler matéria →</a>`:''}
+    </div>`).join('');
+}
+
+async function loadEventHighlights(ev){
+  const key = 'event-highlights-cache-' + hashStr(ev.name+ev.start);
+  const box = document.getElementById('event-tab-content');
+  const cached = await storeGet(key);
+  if(cached){ renderHighlights(cached); return; }
+  box.innerHTML = `<div class="empty-state">Buscando vencedores e destaques do evento…</div>`;
+  try{
+    const prompt = `Busque informações sobre o resultado final do torneio "${ev.name}" (${ev.circuit||''}, ${ev.location||''}, encerrado por volta de ${ev.end||ev.start}): quem venceu o Main Event, premiação paga ao campeão, e os principais acontecimentos/notícias/highlights do evento. Responda APENAS com um JSON object (sem texto antes ou depois, sem markdown) no formato:
+{"winner":"nome do campeão", "prize":"valor pago ao campeão", "highlights":[{"title":"...", "source":"...", "summary":"resumo de 1-2 frases em português", "url":"..."}]}
+Traga no máximo 4 itens em highlights.`;
+    const text = await askClaude(prompt);
+    const data = parseJsonLoose(text);
+    if(data){ await storeSet(key, data); renderHighlights(data); }
+    else box.innerHTML = `<div class="empty-state">Não consegui reunir os destaques desse evento agora.</div>`;
+  }catch(e){
+    box.innerHTML = `<div class="empty-state">Erro ao buscar destaques do evento.</div>`;
+  }
+}
+function renderHighlights(data){
+  const box = document.getElementById('event-tab-content');
+  if(!data){ box.innerHTML = `<div class="empty-state">Destaques não encontrados.</div>`; return; }
+  let html = '';
+  if(data.winner){
+    html += `<div class="grade-row"><span class="grade-name">🏆 Campeão</span><span class="grade-meta">${escapeHtml(data.winner)}${data.prize? ' · '+escapeHtml(data.prize):''}</span></div>`;
+  }
+  const hl = data.highlights || [];
+  if(!hl.length && !data.winner){ box.innerHTML = `<div class="empty-state">Nenhum destaque encontrado.</div>`; return; }
+  html += hl.map(it=>`<div class="grade-row" style="display:block;">
+      <div class="news-source">${escapeHtml(it.source||'')}</div>
+      <div style="font-weight:600; font-size:14px; margin:4px 0;">${escapeHtml(it.title||'')}</div>
+      <div style="color:var(--ink-soft); font-size:12.5px;">${escapeHtml(it.summary||'')}</div>
+      ${it.url? `<a class="news-link" href="${it.url}" target="_blank" rel="noopener">Ler matéria →</a>`:''}
+    </div>`).join('');
+  box.innerHTML = html;
+}
+
+async function refreshCalendar(){
+  const btn = document.getElementById('cal-refresh');
+  btn.classList.add('loading'); btn.disabled = true;
+  try{
+    const today = new Date().toISOString().slice(0,10);
+    const prompt = `Hoje é ${today}. Busque nos sites oficiais os PRINCIPAIS torneios de poker com relevância mundial, incluindo AO VIVO e ONLINE: (1) etapas encerradas recentemente (últimas ~3 semanas), (2) acontecendo agora, e (3) acontecendo nos próximos meses. Circuitos ao vivo: WSOP, WPT, EPT, Triton Poker, BSOP, e mais 2-3 circuitos regionais relevantes. Séries online principais: WCOOP e SCOOP (PokerStars), WSOP Online, GGMasters (GGPoker), e outras séries online de peso equivalente. Traga só os eventos/etapas/séries principais, não a lista completa de torneios internos. Para eventos online, use "location":"Online" e "continent":"Online". Datas devem ser reais e no formato ISO. Responda APENAS com um JSON array (sem texto antes ou depois, sem markdown) no formato:
+[{"name":"...", "circuit":"WSOP", "start":"YYYY-MM-DD", "end":"YYYY-MM-DD", "location":"Cidade, País", "continent":"América do Norte"}]`;
+    const text = await askClaude(prompt);
+    const items = parseJsonLoose(text);
+    if(items){
+      calData = items;
+      calView = {mode:'list', eventKey:null};
+      renderCalMain();
+      const stamp = new Date().toISOString();
+      await storeSet('cal-cache', {items, stamp});
+      document.getElementById('cal-updated').textContent = 'Atualizado agora · ' + new Date().toLocaleTimeString('pt-BR');
+    }
+  }catch(e){
+    console.error(e);
+  }finally{
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+document.getElementById('cal-refresh').addEventListener('click', refreshCalendar);
+
+/* ============ LEARNING DATA ============ */
+const CATEGORIES = [{"id": "fundamentos", "name": "Fundamentos", "icon": "💠", "color": "#16324F", "cards": [{"id": "f1", "level": 2, "title": "Equity", "concept": "Equity é a fatia matemática do pote que sua mão tem direito, baseada na chance de vencer no showdown.", "example": "Com par de Ases pré-flop contra um par de Reis, você tem cerca de 80% de equity — em média ganharia 8 em cada 10 vezes se o dinheiro fosse todo pro meio agora.", "why": "Quando um jogador diz 'eu tinha equity', está falando de probabilidade matemática, não de sorte — é a linguagem central de qualquer decisão no jogo.", "quiz": {"question": "Equity representa...", "options": ["A sorte que o jogador teve na mão", "A fatia do pote que a mão tem estatisticamente direito, dado o momento do jogo", "O valor em dinheiro apostado até agora", "O número de jogadores ainda na mão"], "correct": 1}}, {"id": "f2", "level": 2, "title": "Pot odds", "concept": "Pot odds comparam o tamanho da aposta que você precisa pagar com o tamanho do pote, pra decidir se pagar compensa matematicamente.", "example": "Se o pote tem R$100 e o oponente aposta R$25, você paga R$25 pra ganhar R$125 — uma relação de 5 pra 1: só precisa ganhar a mão 1 em cada 6 vezes pra compensar no longo prazo.", "why": "É o cálculo por trás de praticamente toda decisão de call — entender isso ajuda a entender por que um jogador 'pagou' uma aposta aparentemente ruim.", "quiz": {"question": "Pot odds ajudam o jogador a decidir...", "options": ["Se deve blefar ou não", "Se vale a pena pagar uma aposta com base na relação custo/pote", "Qual carta vai sair no turn", "Quanto apostar no all-in"], "correct": 1}}, {"id": "f3", "level": 1, "title": "Posição na mesa", "concept": "Posição é o lugar que você ocupa em relação ao botão (dealer) — jogar 'em posição' significa agir por último na rodada.", "example": "Agir por último dá uma vantagem de informação enorme: você vê o que todo mundo fez antes de decidir — por isso jogadores dizem que 'posição é poder' no poker.", "why": "É um dos conceitos mais citados em qualquer análise de mão — sem entender posição, boa parte da estratégia comentada por jogadores não faz sentido.", "quiz": {"question": "Jogar 'em posição' significa...", "options": ["Estar nos blinds", "Agir depois da maioria dos oponentes na rodada", "Ter mais fichas que os outros", "Estar sempre no botão"], "correct": 1}}, {"id": "f4", "level": 3, "title": "GTO vs Exploit", "concept": "GTO (Game Theory Optimal) é uma estratégia matematicamente equilibrada e imprevisível; jogo exploit é adaptar sua estratégia pra explorar erros específicos de um oponente.", "example": "Um pro pode jogar 'GTO' contra oponentes fortes, mas mudar pra um estilo mais exploit contra um recreacional que sempre desiste diante de apostas grandes.", "why": "É um debate constante na comunidade — entender a diferença ajuda a acompanhar discussões de estratégia entre pros sem se perder.", "quiz": {"question": "Jogar 'exploit' significa...", "options": ["Seguir sempre a estratégia matematicamente perfeita", "Ajustar seu jogo pra explorar os erros específicos de um oponente", "Jogar de forma totalmente aleatória", "Apostar o máximo possível sempre"], "correct": 1}}, {"id": "f5", "level": 1, "title": "Blefe (bluff)", "concept": "Blefar é apostar ou aumentar com uma mão fraca, tentando fazer o oponente desistir de uma mão melhor.", "example": "O blefe é a imagem mais icônica do poker na cultura popular — aquele momento de cinema em que alguém empurra as fichas com cara de mentira convincente.", "why": "É provavelmente o termo de poker mais conhecido fora do jogo — entender que blefe é só uma ferramenta, não a essência do jogo, já muda sua leitura de qualquer conversa sobre poker.", "quiz": {"question": "Blefar significa...", "options": ["Sempre ganhar a mão com cartas fortes", "Apostar com uma mão fraca tentando fazer o oponente desistir", "Contar as cartas do adversário", "Jogar de forma passiva o tempo todo"], "correct": 1}}, {"id": "f6", "level": 1, "title": "All-in", "concept": "Dar all-in é apostar todas as fichas que você tem na mesa numa única jogada.", "example": "É o momento de maior tensão de qualquer transmissão de poker — quando os últimos dois jogadores viram as cartas e esperam o resto do baralho decidir tudo.", "why": "É o instante que qualquer conteúdo de poker usa pra gerar audiência — entender o peso emocional e estratégico do all-in ajuda a entender por que ele vira notícia e viraliza.", "quiz": {"question": "Dar 'all-in' significa...", "options": ["Desistir da mão", "Apostar todas as fichas que o jogador tem na mesa", "Pedir mais fichas emprestadas", "Trocar de mesa"], "correct": 1}}, {"id": "f7", "level": 3, "title": "Pensar em ranges", "concept": "Jogadores avançados não pensam 'qual carta o oponente tem', e sim no conjunto de mãos possíveis (o range) que fazem sentido com as ações dele até aqui.", "example": "Um comentarista de transmissão frequentemente diz 'o range dele nessa spot é bem apertado' — está falando do conjunto de mãos prováveis, não de uma carta específica.", "why": "É o salto de raciocínio que separa análise amadora de análise profissional — reconhecer esse vocabulário ajuda a acompanhar comentário técnico de torneio.", "quiz": {"question": "Pensar em 'range' significa...", "options": ["Adivinhar exatamente as duas cartas do oponente", "Considerar o conjunto de mãos possíveis coerente com as ações do oponente", "Contar quantas fichas restam na mesa", "Calcular o tempo médio de decisão"], "correct": 1}}, {"id": "f8", "level": 2, "title": "Tells e leitura de adversário", "concept": "Tells são sinais comportamentais (físicos ou de tempo de decisão) que um jogador pode, às vezes sem querer, revelar sobre a força da sua mão.", "example": "Jogadores de TV costumam usar óculos escuros e capuzes justamente pra dificultar que tells sejam lidos pelas câmeras e por outros jogadores.", "why": "É parte do folclore mais contado do jogo ao vivo — mas vale saber que, no jogo moderno de alto nível, tells pesam muito menos que a matemática pura.", "quiz": {"question": "Um 'tell' no poker é...", "options": ["Uma aposta obrigatória", "Um sinal comportamental que pode revelar a força da mão de um jogador", "O nome do dealer", "Uma regra de etiqueta"], "correct": 1}}]}, {"id": "formatos", "name": "Formatos & Estruturas", "icon": "🃏", "color": "#D33631", "cards": [{"id": "fo1", "level": 1, "title": "Cash game vs Torneio", "concept": "No cash game, fichas valem dinheiro real e você pode sair quando quiser; no torneio, todos começam com o mesmo stack e jogam até sobrar um campeão.", "example": "Um jogador pode sentar numa mesa de cash às 22h e sair à meia-noite com o dinheiro que ganhou. Num torneio, ele fica até ser eliminado ou vencer.", "why": "É a primeira distinção que qualquer conversa sobre estratégia pressupõe — as decisões mudam completamente entre um formato e outro.", "quiz": {"question": "No cash game...", "options": ["Todos começam com o mesmo stack", "As fichas representam dinheiro real e o jogador pode sair a qualquer momento", "O jogo acaba quando sobra um vencedor", "Não existe rebuy"], "correct": 1}}, {"id": "fo2", "level": 1, "title": "Freezeout, Rebuy, Re-entry", "concept": "Freezeout: eliminado, acabou. Rebuy: pode recomprar fichas num período específico. Re-entry: pode se inscrever de novo como se fosse outro jogador.", "example": "O Main Event da WSOP é freezeout; muitos torneios de circuito, como no BSOP, oferecem re-entry nos primeiros níveis.", "why": "Saber isso muda como você lê o 'tamanho' de um torneio — o número de entries pode ser maior que o número de jogadores reais.", "quiz": {"question": "Re-entry significa que o jogador...", "options": ["Não pode mais jogar depois de eliminado", "Pode se inscrever novamente no mesmo torneio após ser eliminado", "Recebe fichas de bônus automaticamente", "Joga em duas mesas ao mesmo tempo"], "correct": 1}}, {"id": "fo3", "level": 3, "title": "ICM (Independent Chip Model)", "concept": "ICM é o modelo que converte fichas de torneio em valor real de dinheiro, considerando que fichas não valem o mesmo linearmente perto da premiação.", "example": "Numa mesa final, arriscar todas as fichas vale muito menos que arriscar a mesma proporção no meio do torneio — porque perder ali custa uma posição de prêmio inteira.", "why": "É o motivo pelo qual jogadores 'jogam apertado' perto da bolha ou mesa final — sem ICM, essas decisões pareceriam estranhas.", "quiz": {"question": "ICM ajuda a explicar por que...", "options": ["Jogadores blefam mais no início do torneio", "Decisões perto da premiação são mais conservadoras, já que fichas não valem linearmente em dinheiro", "Cash games são mais lucrativos que torneios", "Todo mundo deveria sempre dar all-in"], "correct": 1}}, {"id": "fo4", "level": 2, "title": "Bounty / PKO", "concept": "Em torneios bounty (PKO - Progressive Knockout), parte do buy-in de cada jogador vira uma recompensa em dinheiro pra quem o eliminar.", "example": "Se você elimina um jogador com bounty de R$50, metade costuma ir direto pro seu bolso na hora, e a outra metade é somada ao seu próprio bounty.", "why": "Formato super popular hoje — muda completamente a estratégia, porque eliminar vale dinheiro extra, não só sobreviver.", "quiz": {"question": "Em um torneio PKO, o jogador ganha dinheiro extra quando...", "options": ["Sobrevive até o final", "Elimina outro jogador", "Faz um blefe bem-sucedido", "Chega na mesa final"], "correct": 1}}, {"id": "fo5", "level": 1, "title": "Satélites", "concept": "Satélite é um torneio de buy-in baixo em que o prêmio não é dinheiro, e sim uma vaga (pacote) pra um torneio maior e mais caro.", "example": "É assim que jogadores recreacionais entram em torneios de R$10 mil ou mais gastando uma fração disso — pagando, por exemplo, R$100 num satélite.", "why": "É a porta de entrada mais democrática do poker ao vivo, e a história mais contada pra explicar como um amador chega numa mesa final grande.", "quiz": {"question": "Um satélite de poker premia o vencedor com...", "options": ["Dinheiro em espécie apenas", "Uma vaga (pacote) para um torneio maior", "Fichas para usar em cash game", "Um troféu simbólico"], "correct": 1}}, {"id": "fo6", "level": 1, "title": "Heads-up", "concept": "Heads-up é a fase final de um torneio (ou um formato próprio), quando restam só dois jogadores disputando o título.", "example": "É o momento mais assistido de qualquer transmissão — o duelo final, cara a cara, que decide o campeão.", "why": "Todo torneio relevante termina em heads-up — é vocabulário básico pra acompanhar qualquer cobertura de mesa final.", "quiz": {"question": "Heads-up se refere a...", "options": ["Uma mesa com 9 jogadores", "A fase final de um torneio com apenas dois jogadores restantes", "Um tipo de aposta obrigatória", "Uma regra de etiqueta de mesa"], "correct": 1}}, {"id": "fo7", "level": 2, "title": "Deepstack vs Turbo", "concept": "Estruturas deepstack dão mais fichas em relação aos blinds, deixando o torneio mais lento e estratégico; turbo/hyper-turbo sobe os blinds rápido, deixando tudo mais acelerado.", "example": "Um torneio deepstack pode durar o dia inteiro numa única fase; um hyper-turbo online pode acabar em 15 minutos.", "why": "Muda completamente o tipo de decisão e o perfil de jogador que se dá bem em cada formato — vale saber diferenciar quando um jogador comenta sobre isso.", "quiz": {"question": "Uma estrutura 'turbo' se caracteriza por...", "options": ["Blinds que sobem muito devagar", "Blinds que sobem rápido, deixando o torneio mais curto e acelerado", "Ausência de blinds", "Apenas jogadores profissionais participando"], "correct": 1}}, {"id": "fo8", "level": 3, "title": "Mixed games / HORSE", "concept": "Mixed games alternam entre diferentes variantes de poker (não só Hold'em) dentro do mesmo torneio — HORSE é um exemplo clássico, misturando cinco jogos.", "example": "São formatos mais respeitados entre jogadores veteranos, por exigirem domínio de várias modalidades, não só a mais popular.", "why": "Quando você ouvir falar de 'HORSE' ou 'mixed games' num contexto de elite do circuito, agora sabe que é sinônimo de jogo mais completo e tradicional.", "quiz": {"question": "Um torneio 'mixed games' se caracteriza por...", "options": ["Ser jogado exclusivamente online", "Alternar entre diferentes variantes de poker dentro do mesmo evento", "Ter apenas dois jogadores por mesa", "Não ter estrutura de blinds"], "correct": 1}}]}, {"id": "historia", "name": "Circuito & História", "icon": "🏆", "color": "#C9A227", "cards": [{"id": "h1", "level": 1, "title": "WSOP", "concept": "A World Series of Poker é o torneio mais tradicional e prestigiado do mundo, realizado anualmente em Las Vegas desde 1970.", "example": "Vencer o Main Event da WSOP e ganhar a pulseira dourada é considerado o maior título individual que um jogador pode ter no poker.", "why": "É a referência histórica número um do setor — qualquer conversa sobre a grandeza de um jogador passa pelo currículo na WSOP.", "quiz": {"question": "A WSOP é conhecida por...", "options": ["Ser um torneio exclusivamente online", "Premiar o campeão com uma pulseira, sendo o título mais tradicional do poker", "Ser restrita a jogadores brasileiros", "Não ter Main Event"], "correct": 1}}, {"id": "h2", "level": 1, "title": "O Moneymaker Effect", "concept": "Em 2003, Chris Moneymaker, um contador amador, venceu o Main Event da WSOP após se classificar por um satélite online barato — disparando a popularização global do poker.", "example": "Esse episódio é citado até hoje como o motivo pelo qual milhões de jogadores recreacionais passaram a acreditar que qualquer um pode vencer os profissionais.", "why": "É praticamente um mito fundador do poker moderno — entender essa história ajuda a entender por que o jogo recreacional tem tanto peso cultural até hoje.", "quiz": {"question": "O 'Moneymaker Effect' se refere a...", "options": ["A criação do primeiro cassino online", "A vitória de um amador na WSOP 2003 que popularizou o poker online", "O primeiro torneio all-female de poker", "A regulamentação do poker nos EUA"], "correct": 1}}, {"id": "h3", "level": 2, "title": "Triton Poker", "concept": "Triton é o circuito de altíssimos buy-ins (High Roller) mais relevante da atualidade, com eventos que costumam superar centenas de milhares de dólares de entrada.", "example": "Um único evento Triton pode ter um prize pool maior que torneios inteiros de outros circuitos, atraindo os nomes mais fortes do jogo mundial.", "why": "É a referência atual de 'elite' do poker ao vivo — quando alguém fala de nível altíssimo de jogo, geralmente está falando de Triton.", "quiz": {"question": "O circuito Triton é reconhecido principalmente por...", "options": ["Buy-ins baixos voltados a iniciantes", "Eventos de altíssimo buy-in (High Roller) com os melhores jogadores do mundo", "Ser exclusivamente online", "Ser voltado só para o público brasileiro"], "correct": 1}}, {"id": "h4", "level": 1, "title": "BSOP e o poker no Brasil", "concept": "O BSOP (Brazilian Series of Poker) é o principal circuito de poker ao vivo do Brasil, existindo desde 2006 e considerado o maior circuito da América Latina.", "example": "Etapas do BSOP acontecem em polos como São Paulo e Costa do Sauípe, movimentando toda uma economia de hospedagem e eventos ao redor do jogo.", "why": "É o circuito mais próximo da sua realidade profissional na WPF — entender sua estrutura ajuda a comparar modelos de federação e circuito.", "quiz": {"question": "O BSOP é...", "options": ["Um torneio único e exclusivo de Las Vegas", "O principal circuito de poker ao vivo do Brasil", "Uma plataforma exclusivamente online", "Um torneio restrito a profissionais"], "correct": 1}}, {"id": "h5", "level": 1, "title": "A câmera de buraco (hole-card cam)", "concept": "A câmera que mostra as duas cartas escondidas de cada jogador pra quem assiste (mas não pros outros jogadores na mesa) foi o que transformou o poker num esporte de TV, no fim dos anos 1990.", "example": "Antes disso, assistir poker era como assistir xadrez sem entender as jogadas — a câmera de buraco deixou o espectador sempre um passo à frente dos próprios jogadores.", "why": "É a inovação técnica que explica por que o poker virou conteúdo de entretenimento assistível, e não só um jogo pra quem está na mesa.", "quiz": {"question": "A 'hole-card cam' revolucionou o poker porque...", "options": ["Aumentou o valor dos prêmios", "Permitiu que o público visse as cartas dos jogadores, tornando o jogo assistível na TV", "Eliminou a necessidade de dealers", "Criou o formato online"], "correct": 1}}, {"id": "h6", "level": 2, "title": "Black Friday do poker online (2011)", "concept": "Em abril de 2011, o Departamento de Justiça dos EUA fechou os maiores sites de poker online do país, num episódio conhecido como 'Black Friday', que mudou o mercado global do jogo online.", "example": "Muitos jogadores profissionais dos EUA precisaram se mudar pra outros países pra continuar jogando online profissionalmente após o episódio.", "why": "É um marco histórico citado sempre que se discute regulamentação de poker online — ajuda a entender por que o mercado é tão fragmentado por país até hoje.", "quiz": {"question": "O 'Black Friday' do poker (2011) foi marcado por...", "options": ["O lançamento do primeiro site de poker online", "O fechamento dos maiores sites de poker online nos EUA pelo governo americano", "A criação da WSOP", "Um recorde de prize pool no Main Event"], "correct": 1}}, {"id": "h7", "level": 2, "title": "Mulheres no poker", "concept": "O poker historicamente teve baixa representação feminina em mesas ao vivo, e hoje existe um movimento crescente de eventos, comunidades e iniciativas voltadas a aumentar a presença de mulheres no jogo.", "example": "Séries como eventos femininos em festivais grandes e comitês dedicados (como o da WPF) existem justamente pra tornar o ambiente mais acolhedor pra novas jogadoras.", "why": "Esse é um tema que conecta direto com seu trabalho no Comitê de Mulheres da WPF — parte da história recente do jogo é sobre ampliar quem senta à mesa.", "quiz": {"question": "Iniciativas voltadas a mulheres no poker existem principalmente para...", "options": ["Criar regras diferentes de jogo", "Ampliar a presença e o acolhimento de mulheres no ambiente do jogo", "Substituir torneios mistos", "Reduzir o número de eventos ao vivo"], "correct": 1}}, {"id": "h8", "level": 2, "title": "Regulamentação do poker no Brasil", "concept": "O poker no Brasil opera numa zona jurídica historicamente cinzenta, sendo tratado por muitos como jogo de habilidade (não de azar puro), o que sustenta a realização de torneios presenciais legalmente.", "example": "É essa interpretação — poker como jogo de habilidade — que permite que circuitos como o BSOP operem abertamente há quase 20 anos no país.", "why": "Esse pano de fundo legal é essencial pro seu trabalho institucional — explica boa parte das discussões sobre crescimento e formalização do setor no Brasil.", "quiz": {"question": "O poker ao vivo no Brasil se sustenta juridicamente, em grande parte, pela interpretação de que é um...", "options": ["Jogo de azar totalmente proibido", "Jogo de habilidade, e não de azar puro", "Esporte olímpico regulamentado", "Serviço bancário"], "correct": 1}}]}, {"id": "negocio", "name": "Negócio do Jogador", "icon": "💼", "color": "#2F5D4E", "cards": [{"id": "n1", "level": 2, "title": "Staking / Backing", "concept": "Staking é quando um investidor (backer) paga o buy-in de um jogador em troca de uma porcentagem dos ganhos dele naquele torneio ou período.", "example": "Um jogador pode vender 50% de si mesmo por um Main Event caro, dividindo o risco — e o prêmio — com quem bancou a entrada.", "why": "Boa parte dos jogadores em torneios grandes não está jogando só com dinheiro próprio — entender staking muda como você lê os bastidores financeiros do circuito.", "quiz": {"question": "Staking é quando...", "options": ["O jogador aposta contra a casa", "Um investidor paga o buy-in em troca de porcentagem dos ganhos do jogador", "O torneio paga o jogador para participar", "O jogador empresta fichas a outro na mesa"], "correct": 1}}, {"id": "n2", "level": 3, "title": "Deal em mesa final", "concept": "Quando poucos jogadores restam numa mesa final, eles podem negociar dividir parte da premiação entre si, reduzindo variância, em vez de jogar tudo até o fim.", "example": "Três finalistas podem fechar um acordo que garante a cada um um valor próximo do que o ICM diz ser 'justo', deixando só uma pequena diferença pra decidir jogando.", "why": "Explica por que às vezes um torneio 'termina' com números que parecem não bater com o prêmio anunciado — isso é normal e comum em mesas finais.", "quiz": {"question": "Um deal em mesa final serve para...", "options": ["Aumentar o prize pool total do torneio", "Reduzir a variância dividindo parte da premiação entre os finalistas por acordo", "Eliminar jogadores mais rápido", "Trocar as cartas do baralho"], "correct": 1}}, {"id": "n3", "level": 1, "title": "Rake e Prize Pool", "concept": "Rake é a taxa que a casa/operador cobra sobre o buy-in pra organizar o evento; o restante compõe o prize pool, o total distribuído entre os premiados.", "example": "Num torneio de R$1.000, pode ser que R$900 vão pro prize pool e R$100 fiquem de rake/taxa administrativa da organização.", "why": "É a base do modelo de negócio de qualquer operador ou federação — entender rake ajuda a avaliar a saúde financeira de um evento.", "quiz": {"question": "O rake é...", "options": ["O valor total distribuído aos jogadores premiados", "A taxa cobrada pela casa/operador sobre o buy-in", "O bounty de eliminação", "O valor mínimo de aposta"], "correct": 1}}, {"id": "n4", "level": 2, "title": "Patrocínio e ambassadors", "concept": "Marcas de poker (casas online, relógios, roupas) patrocinam jogadores de destaque como 'ambassadors', em troca de exposição de marca durante torneios e nas redes sociais.", "example": "Um jogador pode usar um patch de patrocinador na roupa durante um torneio televisionado, em troca de um valor fixo ou benefícios de staking.", "why": "É uma peça central do modelo de negócio do setor — entender isso ajuda a mapear como marcas e federações se conectam com jogadores de visibilidade.", "quiz": {"question": "Um jogador 'ambassador' de uma marca...", "options": ["É sempre o campeão do torneio", "Recebe patrocínio em troca de exposição da marca", "Não pode jogar em outros torneios", "É escolhido por sorteio"], "correct": 1}}, {"id": "n5", "level": 3, "title": "Makeup no staking", "concept": "Makeup é o saldo negativo que um jogador patrocinado acumula com seu backer quando os resultados ficam abaixo do esperado — dívida que precisa ser paga com lucros futuros antes de ele voltar a receber sua parte.", "example": "Um jogador pode passar meses jogando 'só pra zerar o makeup' antes de efetivamente lucrar algo com os próprios resultados de novo.", "why": "É um dos temas mais delicados (e menos falados publicamente) da vida financeira real de quem vive de torneios — importante pra entender os bastidores do negócio.", "quiz": {"question": "'Makeup' no contexto de staking é...", "options": ["O valor total que o jogador já ganhou na carreira", "O saldo negativo que o jogador deve ao seu backer após resultados abaixo do esperado", "O nome de um torneio específico", "Uma taxa cobrada pela casa de poker"], "correct": 1}}, {"id": "n6", "level": 2, "title": "Deals de streaming e conteúdo", "concept": "Muitos jogadores hoje têm contratos com plataformas de streaming ou casas online que remuneram por audiência, além (ou no lugar) de resultados em mesa.", "example": "Um jogador pode ganhar mais transmitindo sua rotina de estudo e jogo ao vivo na Twitch do que efetivamente jogando torneios.", "why": "Mostra que a economia do jogador moderno não depende só de vencer torneios — conteúdo virou uma fonte de renda paralela relevante no setor.", "quiz": {"question": "Deals de streaming permitem que o jogador ganhe dinheiro principalmente por...", "options": ["Vencer torneios exclusivamente", "Audiência e engajamento gerado ao transmitir seu jogo", "Pagar uma taxa à plataforma", "Emprestar fichas a espectadores"], "correct": 1}}, {"id": "n7", "level": 2, "title": "Federações e sanções esportivas", "concept": "Federações de poker (como a WPF) trabalham temas como reconhecimento do poker como esporte de habilidade, regras compartilhadas entre países e defesa dos interesses dos jogadores nesse ecossistema.", "example": "Esse tipo de trabalho institucional geralmente fica invisível pro jogador comum, mas afeta diretamente coisas como legalidade de eventos e padronização de regras entre países.", "why": "É literalmente o seu mundo profissional — mas vale lembrar que, pra maioria dos jogadores consumidores, esse trabalho é 'invisível' até virar notícia ou impactar um evento específico.", "quiz": {"question": "O trabalho de uma federação de poker inclui, entre outras coisas...", "options": ["Determinar quem vence cada torneio", "Buscar reconhecimento do poker como esporte de habilidade e padronizar regras entre países", "Vender fichas para cassinos", "Substituir os operadores de torneio"], "correct": 1}}, {"id": "n8", "level": 3, "title": "Ghosting", "concept": "Ghosting é quando outra pessoa (não o jogador inscrito) joga em nome dele durante um torneio online, geralmente considerado trapaça e violação grave de regras.", "example": "Casos de ghosting costumam gerar grande polêmica pública quando descobertos, incluindo banimentos e devolução de prêmios.", "why": "É um dos temas éticos mais discutidos pela comunidade — entender isso ajuda a acompanhar controvérsias que às vezes viram notícia grande do setor.", "quiz": {"question": "'Ghosting' no poker se refere a...", "options": ["Jogar sem se identificar publicamente", "Outra pessoa jogar em nome do jogador inscrito, sem autorização das regras", "Um torneio que acontece à noite", "Um tipo de blefe avançado"], "correct": 1}}]}, {"id": "cultura", "name": "Cultura & Gíria", "icon": "🗣️", "color": "#A82A26", "cards": [{"id": "c1", "level": 1, "title": "Tilt", "concept": "Tilt é o estado emocional em que o jogador, frustrado após uma perda ou bad beat, começa a tomar decisões piores do que normalmente tomaria.", "example": "Um jogador que perde uma mão grande e começa a apostar de forma agressiva e descontrolada logo depois provavelmente 'está tiltado'.", "why": "É um dos termos mais usados no dia a dia do jogo — entender tilt ajuda a entender narrativas de 'quedas' de jogadores em transmissões.", "quiz": {"question": "Um jogador 'tiltado' está...", "options": ["Jogando de forma calculada e fria", "Tomando decisões piores por estar emocionalmente abalado", "Ganhando de forma consistente", "Blefando estrategicamente"], "correct": 1}}, {"id": "c2", "level": 2, "title": "Bad beat / Cooler", "concept": "Bad beat é quando uma mão estatisticamente favorita perde para uma mão azarada. Cooler é quando duas mãos fortes colidem e uma delas simplesmente tinha que perder.", "example": "Perder com par de Ases contra um straight na última carta é um bad beat clássico; perder um full house menor pra um maior é um cooler típico.", "why": "São os termos que você vai ouvir toda vez que um jogador narrar uma eliminação frustrante — ajuda a diferenciar 'azar' de 'erro'.", "quiz": {"question": "Um 'cooler' acontece quando...", "options": ["O jogador erra uma decisão óbvia", "Duas mãos fortes colidem e uma inevitavelmente perde, sem ninguém ter jogado mal", "O jogador desiste sem motivo", "A sala de poker está com ar condicionado ligado"], "correct": 1}}, {"id": "c3", "level": 1, "title": "Reg, Fish e Shark", "concept": "Reg (regular) é um jogador frequente e experiente de determinado ambiente; fish é um jogador fraco/recreacional; shark é um jogador forte que se aproveita dos fish.", "example": "Numa mesa online, um 'reg' costuma reconhecer outros regs pelo estilo de jogo, e todos buscam mesas com mais 'fish' pra jogar de forma mais lucrativa.", "why": "É vocabulário essencial da comunidade — usado o tempo todo em conversas informais entre jogadores e conteúdo de poker.", "quiz": {"question": "Um 'fish' é geralmente...", "options": ["O jogador mais forte da mesa", "Um jogador recreacional ou fraco, visto como lucrativo pelos demais", "O organizador do torneio", "Um termo para o dealer"], "correct": 1}}, {"id": "c4", "level": 1, "title": "Etiqueta de mesa", "concept": "Etiqueta de mesa envolve regras não-oficiais de comportamento: não falar sobre a mão em jogo, não agir fora de ordem, não tentar enganar por comportamento ambíguo (angle shooting).", "example": "Comentar 'eu tinha um flush' enquanto a mão ainda está rolando entre outros jogadores é considerado falta grave de etiqueta, mesmo sem regra escrita punindo diretamente.", "why": "Entender etiqueta ajuda a entender por que certos comportamentos geram polêmica e discussões acaloradas nas redes durante torneios.", "quiz": {"question": "Falar sobre sua mão enquanto ela ainda está em jogo é considerado...", "options": ["Uma estratégia válida e incentivada", "Uma quebra de etiqueta de mesa", "Obrigatório em torneios ao vivo", "Irrelevante para o jogo"], "correct": 1}}, {"id": "c5", "level": 1, "title": "Rail", "concept": "O 'rail' é a torcida — amigos, família ou fãs que acompanham um jogador ao vivo, presencialmente na sala do torneio ou assistindo à transmissão online.", "example": "Um jogador que chega numa mesa final grande costuma ter seu próprio rail vibrando a cada mão, visível nas transmissões oficiais.", "why": "É parte importante da experiência social do jogo — poker ao vivo tem uma dimensão de torcida e comunidade parecida com qualquer outro esporte.", "quiz": {"question": "O 'rail' de um jogador é formado por...", "options": ["Os dealers da mesa final", "As pessoas que torcem e acompanham o jogador, ao vivo ou pela transmissão", "Os patrocinadores do evento", "Os outros jogadores da mesma mesa"], "correct": 1}}, {"id": "c6", "level": 1, "title": "Superstições de jogador", "concept": "Como em muitos esportes, jogadores de poker frequentemente têm rituais e superstições pessoais — um card protector específico, uma roupa 'da sorte', uma sequência de gestos antes de olhar as cartas.", "example": "Card protectors (pequenos objetos usados pra 'proteger' as cartas na mesa) muitas vezes carregam um significado pessoal ou de sorte pro jogador.", "why": "É uma camada bem humana e pouco falada do jogo — entender isso ajuda a captar o lado mais pessoal e emocional da vivência do jogador, além da estratégia pura.", "quiz": {"question": "Um 'card protector' é um exemplo de...", "options": ["Regra oficial obrigatória em todo torneio", "Objeto pessoal, às vezes ligado a rituais ou superstições do jogador", "Equipamento de segurança do cassino", "Ferramenta de contagem de fichas"], "correct": 1}}, {"id": "c7", "level": 1, "title": "Personalidades virais", "concept": "Assim como outros esportes, o poker tem seus próprios memes e momentos virais — mãos icônicas, reações emocionadas, frases que viram repertório da comunidade.", "example": "Clipes de all-ins dramáticos ou reações de bad beat costumam circular nas redes muito além do público que efetivamente joga poker.", "why": "Esse tipo de conteúdo é hoje uma das maiores portas de entrada de novos públicos pro jogo — vale acompanhar como parte da cultura, não só como curiosidade.", "quiz": {"question": "Momentos virais de poker nas redes sociais funcionam principalmente como...", "options": ["Regras oficiais do jogo", "Uma porta de entrada de novos públicos para o universo do poker", "Punições para maus comportamentos", "Anúncios de patrocínio"], "correct": 1}}, {"id": "c8", "level": 2, "title": "Jogo responsável", "concept": "Jogo responsável é o conjunto de práticas e discursos do setor voltados a incentivar limites saudáveis de tempo e dinheiro no jogo, e a apoiar quem precisar de ajuda.", "example": "É comum operadores e federações incluírem informações sobre jogo responsável em seus materiais oficiais e nos próprios eventos, como parte do compromisso institucional do setor.", "why": "É um tema que aparece com frequência crescente em comunicações públicas do setor — relevante pra entender o discurso institucional que acompanha o crescimento do jogo.", "quiz": {"question": "'Jogo responsável' se refere principalmente a...", "options": ["Regras de etiqueta de mesa", "Práticas do setor voltadas a limites saudáveis e apoio ao jogador", "Uma variante específica do Hold'em", "Um tipo de torneio beneficente"], "correct": 1}}]}, {"id": "caminho", "name": "Caminho do Jogador", "icon": "📈", "color": "#16324F", "cards": [{"id": "cj1", "level": 2, "title": "Bankroll management", "concept": "Gestão de banca é a prática de jogar apenas com uma fração pequena do total disponível pra jogo, pra sobreviver às oscilações naturais (variância) do poker.", "example": "Uma regra comum é não colocar mais que 5% da banca total num único buy-in de torneio, justamente pra suportar sequências de resultados ruins sem quebrar.", "why": "É o conceito que separa jogador sério de apostador impulsivo — está na base de qualquer discussão séria sobre carreira no poker.", "quiz": {"question": "Bankroll management serve principalmente para...", "options": ["Aumentar o rake pago pelo jogador", "Proteger o jogador da variância natural do jogo, evitando risco de ruína", "Garantir vitória em todo torneio", "Reduzir o tempo de jogo"], "correct": 1}}, {"id": "cj2", "level": 2, "title": "Do amador ao grinder", "concept": "'Grinder' é o jogador que trata o poker como trabalho recorrente, jogando muitas mãos/torneios com disciplina e estudo constante, em contraste com o jogador puramente recreacional.", "example": "Um jogador pode começar jogando só com amigos e, ao estudar teoria e gerenciar banca, migrar gradualmente pro perfil de 'grinder' semi-profissional.", "why": "Esse é o espectro de jogador que a indústria toda tenta atender — do recreacional que gera receita de buy-in até o grinder que sustenta a competitividade dos torneios.", "quiz": {"question": "Um 'grinder' se diferencia do jogador recreacional por...", "options": ["Jogar só uma vez por ano", "Tratar o poker com disciplina, estudo e frequência, quase como um trabalho", "Nunca perder dinheiro", "Jogar apenas presencialmente"], "correct": 1}}, {"id": "cj3", "level": 1, "title": "Como o jogador de hoje aprende", "concept": "Grande parte do aprendizado moderno de poker vem de conteúdo digital: streams (Twitch), vídeos comentados (YouTube), coaching individual e ferramentas de treino como solvers GTO.", "example": "Um jogador recreacional hoje pode assistir a uma sessão ao vivo de um pro comentando decisões em tempo real, algo impensável antes da era do streaming.", "why": "Entender por onde o jogador consome conteúdo ajuda diretamente no seu trabalho de engajamento e comunicação com a comunidade de poker.", "quiz": {"question": "Uma das principais formas de aprendizado do jogador moderno é...", "options": ["Livros físicos exclusivamente", "Streams, vídeos e ferramentas digitais como solvers GTO", "Apenas observação silenciosa em mesas ao vivo", "Cursos presenciais obrigatórios"], "correct": 1}}, {"id": "cj4", "level": 2, "title": "Status e comunidade", "concept": "Além do dinheiro, boa parte da motivação do jogador vem de status dentro da comunidade: rankings, reconhecimento entre pares e senso de pertencimento a um grupo/circuito.", "example": "Um jogador pode continuar competindo mesmo sem grande retorno financeiro, motivado por subir num ranking (como o GPI) ou ser reconhecido por seus pares.", "why": "Entender essa motivação não-financeira é essencial pro seu trabalho institucional — engajamento de jogador não é só sobre prêmio em dinheiro.", "quiz": {"question": "Além do dinheiro, um forte motivador para o jogador de poker é...", "options": ["Nenhum, o dinheiro é sempre a única motivação", "Status, ranking e reconhecimento dentro da comunidade", "Obrigação contratual", "Regras impostas pela federação"], "correct": 1}}, {"id": "cj5", "level": 1, "title": "Da tela pra mesa ao vivo", "concept": "Uma jornada muito comum hoje é o jogador começar jogando online em stakes baixos, e só depois migrar pra torneios presenciais — muitas vezes via satélite, como já vimos.", "example": "É comum um jogador contar 'comecei jogando de graça com amigos, fui pra micro-stakes online, e um dia ganhei um pacote pra minha primeira etapa ao vivo'.", "why": "Conhecer essa jornada típica ajuda a entender de onde vem boa parte do público que hoje frequenta eventos presenciais, incluindo os da WPF.", "quiz": {"question": "Uma jornada comum do jogador moderno costuma seguir a ordem...", "options": ["Torneio ao vivo grande → aprender online depois", "Poker informal/online em stakes baixos → eventualmente torneios ao vivo maiores", "Coaching profissional → jogo casual", "Torneio de TV → aposentadoria"], "correct": 1}}, {"id": "cj6", "level": 1, "title": "Comunidades de estudo", "concept": "Grupos de estudo — em Discord, WhatsApp ou fóruns — são um espaço central da vivência do jogador moderno, onde mãos são discutidas, dúvidas são tiradas e amizades se formam.", "example": "É comum jogadores enviarem uma mão específica pro grupo perguntando 'joguei certo aqui?', gerando debate coletivo sobre a decisão.", "why": "Essas comunidades são onde boa parte da cultura e do vocabulário do jogo se propaga na prática — entender isso ajuda a pensar em engajamento de comunidade também.", "quiz": {"question": "Grupos de estudo de poker (Discord, WhatsApp etc.) servem principalmente para...", "options": ["Vender fichas entre jogadores", "Discutir mãos, tirar dúvidas e trocar experiência entre jogadores", "Substituir os torneios oficiais", "Registrar resultados oficiais de torneios"], "correct": 1}}, {"id": "cj7", "level": 2, "title": "A rotina do grinder", "concept": "A vida de quem joga poker com seriedade envolve rotina pouco convencional: horários noturnos, viagens frequentes para etapas de circuito, e longas sessões de concentração intensa.", "example": "É comum ouvir relatos de jogadores contando sobre semanas inteiras de viagem seguidas de dias de estudo e replay de mãos antes da próxima etapa.", "why": "Esse é um pano de fundo cultural importante — ajuda a humanizar o jogador por trás dos resultados, algo relevante pra qualquer trabalho de comunicação com essa comunidade.", "quiz": {"question": "A rotina de um jogador profissional de circuito costuma incluir...", "options": ["Horário fixo de escritório, das 9h às 18h", "Viagens frequentes, horários não convencionais e longas sessões de concentração", "Ausência total de estudo ou preparo", "Trabalho exclusivamente em equipe fixa"], "correct": 1}}, {"id": "cj8", "level": 2, "title": "De jogador a criador de conteúdo", "concept": "Muitos jogadores hoje constroem carreira dupla: competir em torneios e, paralelamente, criar conteúdo (vídeos, streams, redes sociais) sobre sua trajetória e conhecimento de jogo.", "example": "Um jogador pode ficar mais conhecido pelo conteúdo educativo que produz do que pelos próprios resultados em mesa — e isso já é uma carreira legítima dentro do setor.", "why": "Esse caminho alternativo é cada vez mais relevante pro ecossistema — entender isso amplia sua visão de quem são os 'atores' importantes do poker além dos campeões de torneio.", "quiz": {"question": "Um jogador que também cria conteúdo sobre poker geralmente busca...", "options": ["Abandonar completamente os torneios", "Construir uma carreira dupla, unindo competição e criação de conteúdo", "Reduzir sua audiência", "Evitar redes sociais"], "correct": 1}}]}, {"id": "clube", "name": "Operação de Clube", "icon": "🏢", "color": "#8A5A2B", "cards": [{"id": "cl1", "level": 1, "title": "O que é um clube de poker", "concept": "Um clube (ou 'casa') de poker é um espaço — físico ou online — que organiza mesas de cash game e torneios para seus membros, cobrando uma taxa pelo serviço.", "example": "Pode ser uma sala física numa cidade com várias mesas rodando à noite, ou um clube dentro de um app/plataforma que organiza jogos privados entre membros cadastrados.", "why": "Se você pensa em atuar do lado operacional, esse é o modelo de negócio mais básico: o clube não joga, ele organiza e cobra pela estrutura.", "quiz": {"question": "Um clube de poker se sustenta principalmente...", "options": ["Jogando contra os próprios membros", "Organizando mesas e jogos e cobrando uma taxa pelo serviço", "Vendendo cartas e fichas físicas", "Pagando salário fixo a todos os jogadores"], "correct": 1}}, {"id": "cl2", "level": 2, "title": "Rake vs. taxa por hora", "concept": "Clubes cobram de duas formas principais: rake (uma porcentagem tirada de cada pote) ou taxa por hora (um valor fixo cobrado do jogador por tempo de mesa, independente do pote).", "example": "Um clube pode cobrar 5% de rake até um teto por mão no cash game, ou cobrar um valor fixo por hora de cadeira ocupada em vez de tirar do pote.", "why": "Entender essa diferença é essencial se você for pensar em modelo de receita de um clube — cada formato atrai um perfil diferente de jogador.", "quiz": {"question": "A taxa por hora, diferente do rake tradicional...", "options": ["É tirada de cada pote jogado", "É cobrada por tempo de mesa, independente de quanto se ganha ou perde", "Só existe em torneios", "É proibida em qualquer lugar"], "correct": 1}}, {"id": "cl3", "level": 1, "title": "Dealer, Floor e Tournament Director", "concept": "O dealer conduz a mesa e distribui as cartas; o floor (ou Tournament Director/TD) é quem resolve disputas, aplica penalidades e faz cumprir as regras do evento.", "example": "Se dois jogadores discordam sobre uma jogada, o dealer chama o floor, que decide com base no regulamento oficial do evento — não por opinião pessoal.", "why": "É a estrutura hierárquica básica de qualquer operação de sala — essencial pra quem quer entender ou atuar do lado operacional do jogo.", "quiz": {"question": "Quando há uma disputa numa mesa, quem toma a decisão oficial é...", "options": ["O jogador com mais fichas", "O dealer sozinho, sem consulta", "O floor/Tournament Director, com base no regulamento", "Votação entre os jogadores da mesa"], "correct": 2}}, {"id": "cl4", "level": 1, "title": "Caixa e fluxo financeiro", "concept": "O caixa (cage) de um clube controla a entrada e saída de dinheiro: compra de fichas, pagamento de prêmios e controle de caixa da operação.", "example": "Um jogador troca dinheiro por fichas no caixa ao chegar, e troca de volta fichas por dinheiro ao sair — todo esse fluxo precisa de registro e controle rígido.", "why": "É uma das áreas mais sensíveis de qualquer operação — controle de caixa mal feito é a causa mais comum de problemas sérios num clube.", "quiz": {"question": "A função do caixa (cage) num clube de poker é...", "options": ["Definir as regras do torneio", "Controlar a troca de dinheiro por fichas e o fluxo financeiro da operação", "Servir bebidas aos jogadores", "Escolher os vencedores dos torneios"], "correct": 1}}, {"id": "cl5", "level": 2, "title": "Seating e balanceamento de mesas", "concept": "Gerenciar 'seating' é distribuir e balancear jogadores entre mesas conforme elas esvaziam, mantendo o número de jogadores por mesa equilibrado durante um torneio ou período de cash game.", "example": "Quando uma mesa fica com poucos jogadores, o clube a 'quebra' e realoca esses jogadores para outras mesas, mantendo o jogo fluido e justo.", "why": "É um trabalho operacional invisível pro jogador, mas que afeta diretamente a experiência — mesas desequilibradas geram reclamação e ineficiência.", "quiz": {"question": "'Balancear mesas' num clube ou torneio significa...", "options": ["Trocar as cartas do baralho periodicamente", "Redistribuir jogadores entre mesas para mantê-las equilibradas em número", "Aumentar o rake progressivamente", "Definir a ordem de eliminação"], "correct": 1}}, {"id": "cl6", "level": 2, "title": "Compliance e jogo responsável no clube", "concept": "Clubes cada vez mais adotam práticas formais de compliance: verificação de idade, cadastro de membros e políticas de jogo responsável, como parte da legitimação da operação.", "example": "Um clube sério hoje costuma exigir cadastro completo do membro e ter uma política visível de jogo responsável, algo que era raro years atrás no mercado informal.", "why": "Esse é um tema cada vez mais relevante institucionalmente — conecta diretamente com o tipo de padronização que federações como a WPF incentivam no setor.", "quiz": {"question": "Práticas de compliance num clube de poker incluem, por exemplo...", "options": ["Aumentar o rake sem aviso", "Cadastro de membros e políticas de jogo responsável", "Eliminar a necessidade de dealers", "Proibir torneios com premiação"], "correct": 1}}]}, {"id": "online", "name": "Poker Online", "icon": "💻", "color": "#2F5D4E", "cards": [{"id": "on1", "level": 1, "title": "Salas e redes de poker", "concept": "Uma 'sala' é a plataforma onde se joga (como PokerStars ou GGPoker); uma 'rede' (network) é quando várias salas menores compartilham o mesmo pool de jogadores por trás dos panos.", "example": "Duas salas com marcas diferentes podem, na prática, colocar você pra jogar contra os mesmos jogadores, porque operam na mesma rede compartilhada.", "why": "Entender essa diferença ajuda a interpretar o tamanho real de liquidez e audiência por trás de cada marca de poker online.", "quiz": {"question": "Uma 'rede' (network) de poker online se caracteriza por...", "options": ["Ser sempre uma única marca isolada", "Compartilhar o mesmo pool de jogadores entre marcas/salas diferentes", "Só existir para torneios ao vivo", "Ser um tipo de software antivírus"], "correct": 1}}, {"id": "on2", "level": 2, "title": "Multi-tabling", "concept": "Multi-tabling é jogar várias mesas simultaneamente online — algo impossível ao vivo, mas central na economia de quem joga poker online como principal fonte de renda.", "example": "Um grinder online pode manter 8, 12 ou mais mesas abertas ao mesmo tempo, tomando decisões rápidas em cada uma pra maximizar volume de mãos jogadas por hora.", "why": "É um dos fatores que mais diferencia a economia do jogador online da do jogador ao vivo — volume compensa margens menores por mão.", "quiz": {"question": "Multi-tabling se refere a...", "options": ["Jogar em vários países ao mesmo tempo", "Jogar várias mesas online simultaneamente", "Usar várias contas na mesma mesa", "Um formato exclusivo de torneio ao vivo"], "correct": 1}}, {"id": "on3", "level": 3, "title": "HUD e tracking software", "concept": "HUD (Heads-Up Display) é um software que mostra estatísticas dos oponentes direto na tela durante o jogo online, construídas a partir do histórico de mãos já jogadas contra eles.", "example": "Um jogador pode ver, ao lado do nome do oponente, a porcentagem de vezes que ele entra numa mão ou desiste diante de agressão — dados acumulados de sessões anteriores.", "why": "É uma ferramenta que gera bastante debate na comunidade sobre vantagem competitiva, e cada sala tem regras próprias e diferentes sobre seu uso.", "quiz": {"question": "Um HUD no poker online serve para...", "options": ["Aumentar as fichas do jogador automaticamente", "Exibir estatísticas históricas dos oponentes durante o jogo", "Substituir o dealer", "Bloquear jogadores de outros países"], "correct": 1}}, {"id": "on4", "level": 1, "title": "RNG e integridade do jogo online", "concept": "RNG (Random Number Generator) é o sistema que embaralha as cartas de forma aleatória no poker online; salas sérias publicam certificações independentes que atestam a integridade desse processo.", "example": "É comum sites de poker online exibirem selos de auditoria de empresas especializadas em RNG, como forma de gerar confiança pública quanto à lisura do jogo.", "why": "É a base da confiança em qualquer operação online — sem RNG certificado, não existe motivo pra acreditar que o jogo é justo.", "quiz": {"question": "RNG no poker online se refere a...", "options": ["O sistema de pagamento do site", "O sistema que garante o embaralhamento aleatório das cartas", "O nome de um torneio famoso", "Uma ferramenta de chat entre jogadores"], "correct": 1}}, {"id": "on5", "level": 2, "title": "Rakeback e programas VIP", "concept": "Rakeback é a devolução de parte do rake pago pelo jogador, geralmente atrelada a programas de fidelidade (VIP) que recompensam volume de jogo.", "example": "Um jogador de alto volume pode negociar ou automaticamente receber de volta uma porcentagem de tudo que pagou em rake ao longo do mês, dependendo do seu nível VIP.", "why": "É uma peça central da economia de quem joga muito online — pode ser a diferença entre ter lucro ou não, dependendo do volume jogado.", "quiz": {"question": "Rakeback é...", "options": ["Uma multa aplicada a jogadores agressivos", "A devolução de parte do rake pago, geralmente ligada a programas de fidelidade", "Um bônus dado apenas a novos jogadores", "Uma taxa extra cobrada em torneios online"], "correct": 1}}, {"id": "on6", "level": 1, "title": "Timebank e proteção contra desconexão", "concept": "Timebank é uma reserva extra de tempo que o jogador pode usar em decisões difíceis online; a maioria das salas também protege jogadores que desconectam no meio de uma mão, geralmente colocando-os em all-in automático.", "example": "Um jogador com conexão instável pode cair no meio de uma mão e, mesmo assim, permanecer na disputa via all-in automático, sem perder a mão só por causa da queda de internet.", "why": "São mecânicas exclusivas do ambiente online que não existem ao vivo — parte prática da experiência de quem joga pela internet no dia a dia.", "quiz": {"question": "O 'timebank' no poker online serve para...", "options": ["Aumentar o rake do jogador", "Dar uma reserva extra de tempo para decisões em momentos importantes", "Bloquear o jogador por inatividade", "Acelerar automaticamente os blinds"], "correct": 1}}]}, {"id": "situacoes", "name": "Situações de Jogo", "icon": "❓", "color": "#A82A26", "cards": [{"id": "si1", "level": 2, "title": "\"Devo pagar essa aposta?\"", "concept": "Uma das perguntas mais comuns na cabeça de qualquer jogador: a resposta normalmente combina pot odds (que já vimos) com uma leitura do range provável do oponente naquele momento da mão.", "example": "Um jogador experiente não pensa só 'será que ele tem uma mão boa', e sim 'dado tudo que aconteceu na mão, quantas vezes eu preciso ganhar pra essa call compensar matematicamente'.", "why": "É a decisão mais repetida de uma sessão de poker — juntar os conceitos de equity e pot odds na prática é o que forma esse julgamento.", "quiz": {"question": "Decidir se vale a pena pagar uma aposta envolve principalmente combinar...", "options": ["Sorte e superstição", "Pot odds com uma leitura do range provável do oponente", "Apenas o valor total do pote", "O horário em que a mão está sendo jogada"], "correct": 1}}, {"id": "si2", "level": 2, "title": "Como jogar a bolha", "concept": "A 'bolha' é o momento de um torneio logo antes da premiação começar — jogadores tendem a jogar mais apertado ali, com medo de serem eliminados sem ganhar nada, o que abre espaço pra outros serem mais agressivos.", "example": "Um jogador com stack grande pode pressionar bastante na bolha, sabendo que os stacks curtos estão jogando defensivamente com medo de sair sem premiação.", "why": "É um dos momentos mais táticos e comentados de qualquer torneio — conecta direto com o conceito de ICM que já vimos.", "quiz": {"question": "Na 'bolha' de um torneio, é comum que os jogadores...", "options": ["Joguem de forma mais solta e arriscada", "Joguem de forma mais apertada, evitando risco de eliminação sem prêmio", "Parem de jogar por alguns minutos", "Recebam fichas extras automaticamente"], "correct": 1}}, {"id": "si3", "level": 2, "title": "Como jogar com stack curto", "concept": "Com poucas fichas em relação aos blinds (stack curto), a estratégia tende a virar mais binária: 'push or fold' — ou dar all-in, ou desistir, com pouco espaço pra jogadas intermediárias.", "example": "Um jogador com 8 big blinds tem muito menos margem pra blefar ou fazer jogadas complexas do que alguém com 100 big blinds — a decisão vira mais direta.", "why": "É uma situação extremamente comum em qualquer torneio conforme os blinds sobem — entender essa lógica ajuda a interpretar boa parte das decisões de mesa final.", "quiz": {"question": "Com stack muito curto, a estratégia comum é...", "options": ["Jogar de forma bem passiva, só esperando cartas perfeitas", "'Push or fold' — decisões mais diretas entre all-in ou desistir", "Sempre pagar qualquer aposta", "Pedir fichas emprestadas a outros jogadores"], "correct": 1}}, {"id": "si4", "level": 3, "title": "Blefar ou não blefar?", "concept": "A decisão de blefar geralmente pesa fatores como: quantos jogadores ainda estão na mão, quão crível é a história contada pelas apostas anteriores, e o perfil do oponente (alguns desistem fácil, outros não).", "example": "Blefar contra um jogador que quase nunca desiste (um 'calling station') tende a ser uma estratégia ruim, já que a essência do blefe é fazer o oponente desistir.", "why": "É provavelmente a decisão mais mal compreendida de fora do jogo — blefe não é sobre coragem, é sobre matemática e leitura de perfil de oponente.", "quiz": {"question": "Blefar contra um oponente que quase nunca desiste (um 'calling station') tende a ser...", "options": ["Uma estratégia muito eficaz", "Uma estratégia ruim, já que o blefe depende do oponente desistir", "Obrigatório em qualquer situação", "Irrelevante para o resultado"], "correct": 1}}, {"id": "si5", "level": 1, "title": "Erros de mesa: misclick e string bet", "concept": "Erros comuns como apostar o valor errado sem querer (misclick, no online) ou empurrar fichas em mais de um movimento sem anunciar a aposta antes (string bet, ao vivo) têm regras específicas de como são tratados.", "example": "Ao vivo, um 'string bet' pode ser interpretado como aposta inválida se o jogador não anunciou o valor antes de mover as fichas em etapas — o floor decide com base na regra da casa.", "why": "São situações do dia a dia de mesa que geram dúvida e às vezes confusão — bom saber que existem regras formais pra isso, não é 'cada um interpreta do seu jeito'.", "quiz": {"question": "Um 'string bet' ao vivo se refere a...", "options": ["Uma aposta feita corretamente em uma única ação", "Empurrar fichas em mais de um movimento sem anunciar o valor antes", "Um tipo de aposta obrigatória no início da mão", "Uma regra exclusiva do poker online"], "correct": 1}}, {"id": "si6", "level": 1, "title": "Lidando com jogador problemático na mesa", "concept": "Comportamento abusivo, lentidão excessiva de propósito, ou tentativas de intimidação são tratados como violação de etiqueta ou até de regra formal, e devem ser reportados ao floor, não resolvidos diretamente entre jogadores.", "example": "Se um jogador começa a provocar ou desrespeitar outros na mesa, o procedimento correto é chamar o floor, que pode advertir ou até penalizar o jogador conforme o regulamento.", "why": "É bom saber qual é o canal correto pra esse tipo de situação — tanto como jogadora quanto pensando no lado operacional de uma sala.", "quiz": {"question": "Diante de um jogador com comportamento problemático na mesa, o procedimento correto é...", "options": ["Discutir diretamente e resolver por conta própria", "Chamar o floor/staff da sala para mediar a situação", "Ignorar completamente e sair do torneio", "Copiar o comportamento do jogador"], "correct": 1}}]}];
+const LEVEL_LABEL = {1:'Nível 1 · Essencial', 2:'Nível 2 · Intermediário', 3:'Nível 3 · Avançado'};
+
+let masteredIds = [];
+
+function allCardsFlat(){
+  const flat = [];
+  CATEGORIES.forEach(cat=>{
+    cat.cards.forEach(cd=>{
+      flat.push({...cd, catId:cat.id, catName:cat.name, catIcon:cat.icon, catColor:cat.color});
+    });
+  });
+  return flat;
+}
+
+// Deck order: mixed themes, easiest first — deterministic shuffle within each level.
+const DECK = allCardsFlat().sort((a,b)=> a.level-b.level || hashStr(a.id)-hashStr(b.id));
+
+let deckIndex = 0;
+let deckPhase = 'concept'; // 'concept' | 'quiz' | 'done'
+
+function renderLearn(){
+  const el = document.getElementById('learn-container');
+  const total = DECK.length;
+  const totalDone = DECK.filter(c=>masteredIds.includes(c.id)).length;
+
+  if(deckIndex >= total){
+    el.innerHTML = `<div class="deck-done">
+      <h3>🃏 Você passou por todos os temas!</h3>
+      <p>${totalDone}/${total} marcados como dominados até agora.</p>
+      <button class="refresh-btn" id="deck-restart" style="margin:0 auto;">Recomeçar do início</button>
+    </div>`;
+    document.getElementById('deck-restart').addEventListener('click', ()=>{ deckIndex=0; deckPhase='concept'; renderLearn(); });
+    return;
+  }
+
+  const cd = DECK[deckIndex];
+  const progressPct = Math.round((deckIndex/total)*100);
+
+  el.innerHTML = `
+    <div class="deck-progress-wrap">
+      <div class="deck-progress-bar"><div class="deck-progress-fill" style="width:${progressPct}%"></div></div>
+      <div class="deck-progress-count">${deckIndex+1}/${total}</div>
+    </div>
+    <div class="flashcard">
+      ${badgeState(cd.id) ? `<span class="card-badge ${badgeState(cd.id)}">${badgeState(cd.id)==='new'?'Novo':'Não lido'}</span>` : ''}
+      <div class="flashcard-head">
+        <span class="flashcard-icon" style="background:${cd.catColor}1f;">${cd.catIcon}</span>
+        <div>
+          <div class="flashcard-tag">${cd.catName} · ${LEVEL_LABEL[cd.level]}</div>
+          <h3 class="flashcard-title">${cd.title}</h3>
+        </div>
+      </div>
+      <div class="layer concept"><div class="layer-label">O conceito</div><p>${cd.concept}</p></div>
+      <div class="layer example"><div class="layer-label">Na prática</div><p>${cd.example}</p></div>
+      <div class="layer why"><div class="layer-label">Por que importa pra você</div><p>${cd.why}</p></div>
+      <div id="flashcard-action"></div>
+    </div>`;
+
+  const actionBox = document.getElementById('flashcard-action');
+  if(deckPhase==='concept'){
+    actionBox.innerHTML = `<button class="read-btn" id="read-btn">Lido — fazer o quiz</button>`;
+    document.getElementById('read-btn').addEventListener('click', ()=>{
+      markOpened(cd.id);
+      deckPhase='quiz'; renderLearn();
+    });
+  } else {
+    actionBox.innerHTML = `<div class="quiz-box" id="quiz-box"></div>`;
+    renderQuiz(cd);
+  }
+}
+
+function renderQuiz(cd){
+  const box = document.getElementById('quiz-box');
+  box.innerHTML = `<div class="quiz-q">🧠 ${cd.quiz.question}</div>
+    ${cd.quiz.options.map((opt,i)=>`<button class="quiz-opt" data-i="${i}">${opt}</button>`).join('')}
+    <div class="quiz-feedback" id="quiz-feedback"></div>
+    <div id="next-wrap"></div>`;
+  box.querySelectorAll('.quiz-opt').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const i = Number(b.dataset.i);
+      box.querySelectorAll('.quiz-opt').forEach(x=>x.disabled=true);
+      if(i===cd.quiz.correct){
+        b.classList.add('correct');
+        document.getElementById('quiz-feedback').textContent = 'Isso aí — resposta certa.';
+        if(!masteredIds.includes(cd.id)){
+          masteredIds.push(cd.id);
+          await storeSet('mastered-cards', masteredIds);
+        }
+      }else{
+        b.classList.add('wrong');
+        box.querySelectorAll('.quiz-opt')[cd.quiz.correct].classList.add('correct');
+        document.getElementById('quiz-feedback').textContent = 'Quase — a resposta certa está marcada em verde.';
+      }
+      document.getElementById('next-wrap').innerHTML = `<button class="next-btn" id="next-btn">Próximo tema →</button>`;
+      document.getElementById('next-btn').addEventListener('click', ()=>{ deckIndex++; deckPhase='concept'; renderLearn(); });
+    });
+  });
+}
+
+/* ============ INIT ============ */
+async function init(){
+  await loadInteractionState();
+  const mastered = await storeGet('mastered-cards');
+  if(mastered) masteredIds = mastered;
+
+  renderCalMain();
+  renderLearn();
+
+  const newsCache = await storeGet('news-cache');
+  if(newsCache){
+    renderNews(newsCache.items);
+    document.getElementById('news-updated').textContent = 'Última atualização: ' + new Date(newsCache.stamp).toLocaleString('pt-BR');
+  } else {
+    renderNews([]);
+  }
+
+  const calCache = await storeGet('cal-cache');
+  if(calCache){
+    calData = calCache.items;
+    renderCalMain();
+    document.getElementById('cal-updated').textContent = 'Última atualização: ' + new Date(calCache.stamp).toLocaleString('pt-BR');
+  }
+}
+init();
+</script>
+</body>
+</html>
